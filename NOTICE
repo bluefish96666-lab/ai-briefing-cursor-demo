@@ -1,0 +1,22 @@
+AI Daily Briefing — Cursor Demo
+================================
+
+This repository is a slim, Cursor-runnable demo adapted from the MIT-licensed
+upstream project:
+
+    https://github.com/Rion-Wu-tech/ai-daily-briefing
+
+Original author: Rion Wu (@rionaifantasy)
+Original license: MIT (see LICENSE)
+
+The Python fetch/score/render pipeline (`briefing.py`, `briefing_html.py`,
+`config.yaml`, and substantial portions of `briefing_store.py` / tests) is
+vendored and adapted from that project. This demo:
+
+- keeps a Cursor Skill and a dry-run default so the repo runs without
+  Codex, Hermes, Telegram, or an X API token
+- does not silently mirror unused OpenClaw / Hermes workspace files
+- tightens SQLite handling (foreign keys on, connections closed,
+  TEXT primary keys NOT NULL)
+
+Not investment advice. Do not add trading calls.
