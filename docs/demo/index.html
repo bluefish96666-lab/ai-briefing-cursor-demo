@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="可搜索、筛选和收藏的 AI 每日简报">
+  <title>Rion 每日早报 · 2026.08.30 周日</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f5f0;
+      --surface: #ffffff;
+      --surface-soft: #eceee8;
+      --ink: #151714;
+      --muted: #60665f;
+      --line: #d5d9d1;
+      --accent: #0b706b;
+      --accent-strong: #07514d;
+      --signal: #d84b3e;
+      --marker: #d8f56b;
+      --warning: #b96d00;
+      --shadow: 0 10px 30px rgba(21, 23, 20, 0.08);
+      --radius: 6px;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #141714;
+      --surface: #1d211d;
+      --surface-soft: #272c27;
+      --ink: #f0f2ec;
+      --muted: #aeb5ad;
+      --line: #3b423a;
+      --accent: #58c9bf;
+      --accent-strong: #89e1d8;
+      --signal: #ff7a6d;
+      --marker: #b9d84f;
+      --warning: #f2b95f;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.72;
+      letter-spacing: 0;
+    }
+    button, input, select { font: inherit; letter-spacing: 0; }
+    button, select { cursor: pointer; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--accent-strong); }
+    .reading-progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 100;
+      height: 3px;
+      background: var(--surface-soft);
+    }
+    .reading-progress span { display: block; width: 0; height: 100%; background: var(--signal); }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(16px);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: 68px;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 210px; font-weight: 760; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      background: var(--marker);
+      color: #151714;
+      border-radius: 4px;
+      font-weight: 850;
+    }
+    .top-search { position: relative; flex: 1; max-width: 620px; }
+    .top-search input {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0 42px 0 13px;
+      outline: none;
+    }
+    .top-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .search-hint { position: absolute; right: 10px; top: 9px; color: var(--muted); font-size: 13px; }
+    .icon-button, .command-button {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .icon-button { width: 40px; padding: 0; font-size: 18px; }
+    .command-button { padding: 0 13px; font-weight: 650; }
+    .icon-button:hover, .command-button:hover { border-color: var(--accent); color: var(--accent-strong); }
+    .page-shell { max-width: 1440px; margin: 0 auto; padding: 0 24px 72px; }
+    .briefing-head {
+      padding: 48px 0 30px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 28px;
+      align-items: end;
+    }
+    .eyebrow { margin: 0 0 8px; color: var(--signal); font-size: 13px; font-weight: 760; text-transform: uppercase; }
+    .briefing-head h1 { margin: 0; max-width: 900px; font-size: 42px; line-height: 1.18; letter-spacing: 0; }
+    .briefing-head p { margin: 12px 0 0; max-width: 760px; color: var(--muted); }
+    .metric-grid { display: grid; grid-template-columns: repeat(2, 120px); gap: 8px; }
+    .metric { border-left: 3px solid var(--accent); padding: 7px 10px; background: var(--surface); }
+    .metric:nth-child(2) { border-color: var(--signal); }
+    .metric:nth-child(3) { border-color: var(--warning); }
+    .metric:nth-child(4) { border-color: var(--marker); }
+    .metric strong { display: block; font-size: 21px; line-height: 1.2; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .filterbar {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+    }
+    .filterbar label { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .filterbar select {
+      height: 38px;
+      min-width: 132px;
+      padding: 0 32px 0 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--ink);
+      background: var(--surface);
+    }
+    .saved-toggle[aria-pressed="true"] { background: var(--marker); color: #151714; border-color: #7f941d; }
+    .filter-status { margin-left: auto; color: var(--muted); font-size: 13px; }
+    .content-grid { display: grid; grid-template-columns: 230px minmax(0, 820px); gap: 52px; align-items: start; justify-content: center; }
+    .section-nav { position: sticky; top: 94px; padding: 30px 0; max-height: calc(100vh - 110px); overflow: auto; }
+    .section-nav strong { display: block; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+    .section-nav a { display: block; padding: 7px 10px; margin: 2px 0; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.35; }
+    .section-nav a:hover, .section-nav a.active { color: var(--ink); border-color: var(--signal); background: var(--surface-soft); }
+    .briefing-content { min-width: 0; padding-top: 6px; }
+    .briefing-section { padding: 38px 0 26px; border-bottom: 1px solid var(--line); }
+    .briefing-section[hidden], .briefing-card[hidden] { display: none !important; }
+    .briefing-section > h2 { margin: 0 0 22px; font-size: 27px; line-height: 1.28; letter-spacing: 0; }
+    .briefing-section > h2::before { content: ""; display: inline-block; width: 10px; height: 10px; margin: 0 10px 2px 0; background: var(--accent); }
+    .briefing-section[data-kind="hotspot"] > h2::before,
+    .briefing-section[data-kind="must-read"] > h2::before { background: var(--signal); }
+    .briefing-section[data-kind="funding"] > h2::before,
+    .briefing-section[data-kind="business"] > h2::before { background: var(--warning); }
+    .briefing-section[data-kind="support"] > h2::before { background: var(--marker); }
+    .briefing-section h3 { margin: 26px 0 9px; font-size: 19px; line-height: 1.38; letter-spacing: 0; }
+    .briefing-section p { margin: 10px 0; }
+    .briefing-section blockquote { margin: 16px 0; padding: 13px 16px; border-left: 4px solid var(--accent); background: var(--surface-soft); color: var(--muted); }
+    .briefing-section blockquote p { margin: 0; }
+    .briefing-section ul, .briefing-section ol { margin: 15px 0; padding: 0; list-style: none; counter-reset: item; }
+    .briefing-card {
+      position: relative;
+      margin: 10px 0;
+      padding: 18px 54px 18px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: none;
+    }
+    ol > .briefing-card { counter-increment: item; }
+    ol > .briefing-card::before {
+      content: counter(item, decimal-leading-zero);
+      display: block;
+      margin-bottom: 8px;
+      color: var(--signal);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .briefing-card:hover { border-color: color-mix(in srgb, var(--accent) 58%, var(--line)); box-shadow: var(--shadow); }
+    .briefing-card > :first-child { margin-top: 0; }
+    .briefing-card > :last-child { margin-bottom: 0; }
+    .briefing-card a:first-of-type { font-weight: 720; }
+    .save-card {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1;
+    }
+    .save-card[aria-pressed="true"] { color: #151714; background: var(--marker); border-color: #8da522; }
+    code { padding: 2px 5px; border-radius: 3px; background: var(--surface-soft); color: var(--signal); font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.9em; }
+    pre { position: relative; overflow: auto; margin: 14px 0; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #171a17; color: #eef0ea; }
+    pre code { padding: 0; background: transparent; color: inherit; }
+    .copy-code { position: absolute; top: 8px; right: 8px; min-width: 56px; height: 30px; border: 1px solid #545b53; border-radius: 4px; background: #252a25; color: #eef0ea; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+    th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-soft); }
+    hr { border: 0; border-top: 1px solid var(--line); }
+    .empty-state { display: none; padding: 64px 0; text-align: center; color: var(--muted); }
+    .empty-state.visible { display: block; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 980px) {
+      .topbar-inner { flex-wrap: wrap; }
+      .brand { min-width: 0; }
+      .top-search { order: 3; flex-basis: 100%; max-width: none; }
+      .briefing-head { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: repeat(4, minmax(92px, 1fr)); }
+      .content-grid { display: block; }
+      .section-nav { position: sticky; top: 121px; z-index: 70; display: flex; gap: 4px; max-height: none; overflow-x: auto; margin: 0 -24px; padding: 9px 24px; border-bottom: 1px solid var(--line); background: var(--bg); }
+      .section-nav strong { display: none; }
+      .section-nav a { flex: 0 0 auto; border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+      .section-nav a.active { border-bottom-color: var(--signal); }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      .topbar-inner, .page-shell { padding-left: 16px; padding-right: 16px; }
+      .brand span:last-child { display: none; }
+      .command-button.secondary { display: none; }
+      .briefing-head { padding-top: 34px; }
+      .briefing-head h1 { font-size: 32px; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filterbar { padding: 12px 0; align-items: end; }
+      .filterbar label { display: grid; gap: 4px; flex: 1 1 140px; }
+      .filterbar select { width: 100%; }
+      .filter-status { width: 100%; margin-left: 0; }
+      .section-nav { top: 121px; margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+      .briefing-section { padding-top: 30px; }
+      .briefing-section > h2 { font-size: 23px; }
+      .briefing-card { padding: 16px 48px 16px 14px; }
+    }
+    @media print {
+      .topbar, .reading-progress, .filterbar, .section-nav, .save-card, .copy-code { display: none !important; }
+      body { background: #fff; color: #111; }
+      .page-shell { max-width: 900px; padding: 0; }
+      .briefing-head { padding-top: 0; }
+      .content-grid { display: block; }
+      .briefing-card { break-inside: avoid; box-shadow: none; }
+      a { color: #111; }
+    }
+  </style>
+</head>
+<body>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">AI</span><span>Daily Briefing</span></div>
+      <div class="top-search">
+        <label class="sr-only" for="briefing-search">搜索简报</label>
+        <input id="briefing-search" type="search" placeholder="搜索模型、公司、产品或机会" autocomplete="off">
+        <span class="search-hint">/</span>
+      </div>
+      <button class="command-button secondary" id="download-markdown" type="button" title="下载原始 Markdown">Markdown</button>
+      <button class="icon-button" id="print-page" type="button" title="打印或导出 PDF" aria-label="打印或导出 PDF">&#9113;</button>
+      <button class="icon-button" id="theme-toggle" type="button" title="切换深浅主题" aria-label="切换深浅主题">&#9680;</button>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <header class="briefing-head">
+      <div>
+        <p class="eyebrow">2026-08-30 / Intelligence Console</p>
+        <h1>Rion 每日早报 · 2026.08.30 周日</h1>
+        <p>把模型、产品、应用、资本和基础设施放在同一张情报界面里。所有来源保留原始链接，筛选与收藏只存储在当前浏览器。</p>
+      </div>
+      <div class="metric-grid" aria-label="简报统计">
+        <div class="metric"><strong>20</strong><span>栏目</span></div>
+        <div class="metric"><strong>63</strong><span>条目</span></div>
+        <div class="metric"><strong>14</strong><span>外部来源</span></div>
+        <div class="metric"><strong>16</strong><span>分钟阅读</span></div>
+      </div>
+    </header>
+
+    <div class="filterbar" aria-label="简报筛选器">
+      <label>可信度
+        <select id="confidence-filter">
+          <option value="all">全部</option>
+          <option value="official">官方确认</option>
+          <option value="multi">多源印证</option>
+          <option value="single">单源信号</option>
+        </select>
+      </label>
+      <label>产业层
+        <select id="layer-filter">
+          <option value="all">全部</option>
+          <option value="upstream">上游</option>
+          <option value="midstream">中游</option>
+          <option value="downstream">下游</option>
+        </select>
+      </label>
+      <button class="command-button saved-toggle" id="saved-filter" type="button" aria-pressed="false">只看收藏</button>
+      <button class="command-button" id="export-saved" type="button">导出收藏</button>
+      <span class="filter-status" id="filter-status" aria-live="polite">显示全部内容</span>
+    </div>
+
+    <div class="content-grid">
+      <nav class="section-nav" aria-label="文章目录"><strong>栏目导航</strong><a href="#相比昨天的新变化" data-nav-kind="change">相比昨天的新变化</a><a href="#ai-产业链全景" data-nav-kind="industry">AI 产业链全景</a><a href="#产业链联动" data-nav-kind="industry">产业链联动</a><a href="#最新模型发布与更新" data-nav-kind="model">最新模型发布与更新</a><a href="#产品与工具更新" data-nav-kind="product">产品与工具更新</a><a href="#应用层趋势" data-nav-kind="application">应用层趋势</a><a href="#可能爆火的-ai-新闻" data-nav-kind="hotspot">可能爆火的 AI 新闻</a><a href="#ai-投融资与商业化" data-nav-kind="funding">AI 投融资与商业化</a><a href="#模型公司官方账号动态" data-nav-kind="social">模型公司官方账号动态</a><a href="#今日必须看" data-nav-kind="must-read">今日必须看</a><a href="#适合发-x-的选题" data-nav-kind="content">适合发 X 的选题</a><a href="#b端-商业机会" data-nav-kind="business">B端/商业机会</a><a href="#持续跟踪" data-nav-kind="watchlist">持续跟踪</a><a href="#x-草稿" data-nav-kind="draft">X 草稿</a><a href="#ai-热点" data-nav-kind="detail">AI 热点</a><a href="#web3-热点" data-nav-kind="detail">Web3 热点</a><a href="#投资-经济" data-nav-kind="detail">投资 &amp; 经济</a><a href="#github-优质项目" data-nav-kind="detail">GitHub 优质项目</a><a href="#今日选题素材" data-nav-kind="detail">今日选题素材</a><a href="#支持这个项目-support-the-project" data-nav-kind="support">支持这个项目 / Support the Project</a></nav>
+      <main id="briefing-main"><div class="briefing-content"><section aria-labelledby="相比昨天的新变化" class="briefing-section" data-confidence="official" data-kind="change" data-layer="midstream" data-search="相比昨天的新变化 creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 sample/agent-workflow coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    agent / ai 编码 · 开源生态 / agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    agent / ai 编码 · agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。" data-title="相比昨天的新变化"><h2 id="相比昨天的新变化">相比昨天的新变化</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-1" data-confidence="official" data-layer="downstream" data-search="creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a>
+    这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+    AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-2" data-confidence="official" data-layer="downstream" data-search="ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-workflow-series-b" rel="noopener noreferrer" target="_blank">AI workflow startup raises $80M Series B for enterprise expansion</a>
+    企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-3" data-confidence="single" data-layer="downstream" data-search="sample/agent-workflow coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    agent / ai 编码 · 开源生态 / agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://github.com/sample/agent-workflow" rel="noopener noreferrer" target="_blank">sample/agent-workflow</a>
+    Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    Agent / AI 编码 · 开源生态 / Agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-4" data-confidence="official" data-layer="midstream" data-search="新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    agent / ai 编码 · agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a>
+    研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    Agent / AI 编码 · Agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-5" data-confidence="single" data-layer="downstream" data-search="sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://huggingface.co/sample-org/creator-video-model" rel="noopener noreferrer" target="_blank">sample-org/creator-video-model</a>
+    近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+</ol>
+</section><section aria-labelledby="ai-产业链全景" class="briefing-section" data-confidence="official" data-kind="industry" data-layer="upstream" data-search="ai 产业链全景 上游｜算力、芯片与基础设施 nvidia expands ai inference infrastructure for enterprise workloads ai 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+  基础设施 · 官方确认 芯片公司推出面向端侧 ai 的新一代推理方案 端侧推理能力继续提升，硬件、应用和本地 ai 会一起受益。
+  基础设施 · 单源信号 中游｜模型、平台与开发生态 新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+  研究 · 官方确认 sample ai 发布 sample-model-2 sample ai 官方发布新一代模型，重点关注能力、许可与可用渠道。
+  模型发布/更新 · 官方确认 下游｜应用、工具与行业落地 creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+  客户采用/增长 · 官方确认 ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+  融资 · 官方确认 sample/agent-workflow coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+  开源项目 · 单源信号" data-title="AI 产业链全景"><h2 id="ai-产业链全景">AI 产业链全景</h2>
+<h3>上游｜算力、芯片与基础设施</h3>
+<ul>
+<li class="briefing-card" data-card-id="card-6" data-confidence="official" data-layer="unspecified" data-search="nvidia expands ai inference infrastructure for enterprise workloads ai 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+  基础设施 · 官方确认"><a class="source-link" href="https://example.com/nvidia-inference-infrastructure" rel="noopener noreferrer" target="_blank">NVIDIA expands AI inference infrastructure for enterprise workloads</a>
+  AI 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+  基础设施 · 官方确认</li>
+<li class="briefing-card" data-card-id="card-7" data-confidence="single" data-layer="unspecified" data-search="芯片公司推出面向端侧 ai 的新一代推理方案 端侧推理能力继续提升，硬件、应用和本地 ai 会一起受益。
+  基础设施 · 单源信号"><a class="source-link" href="https://example.com/edge-ai-chip" rel="noopener noreferrer" target="_blank">芯片公司推出面向端侧 AI 的新一代推理方案</a>
+  端侧推理能力继续提升，硬件、应用和本地 AI 会一起受益。
+  基础设施 · 单源信号</li>
+</ul>
+<h3>中游｜模型、平台与开发生态</h3>
+<ul>
+<li class="briefing-card" data-card-id="card-8" data-confidence="official" data-layer="unspecified" data-search="新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+  研究 · 官方确认"><a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a>
+  研究关注多智能体协作在真实任务里的稳定性和可复现性。
+  研究 · 官方确认</li>
+<li class="briefing-card" data-card-id="card-9" data-confidence="official" data-layer="unspecified" data-search="sample ai 发布 sample-model-2 sample ai 官方发布新一代模型，重点关注能力、许可与可用渠道。
+  模型发布/更新 · 官方确认"><a class="source-link" href="https://example.com/sample-model-2" rel="noopener noreferrer" target="_blank">Sample AI 发布 Sample-Model-2</a>
+  Sample AI 官方发布新一代模型，重点关注能力、许可与可用渠道。
+  模型发布/更新 · 官方确认</li>
+</ul>
+<h3>下游｜应用、工具与行业落地</h3>
+<ul>
+<li class="briefing-card" data-card-id="card-10" data-confidence="official" data-layer="unspecified" data-search="creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+  客户采用/增长 · 官方确认"><a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a>
+  这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+  客户采用/增长 · 官方确认</li>
+<li class="briefing-card" data-card-id="card-11" data-confidence="official" data-layer="unspecified" data-search="ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+  融资 · 官方确认"><a class="source-link" href="https://example.com/ai-workflow-series-b" rel="noopener noreferrer" target="_blank">AI workflow startup raises $80M Series B for enterprise expansion</a>
+  企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。
+  融资 · 官方确认</li>
+<li class="briefing-card" data-card-id="card-12" data-confidence="single" data-layer="unspecified" data-search="sample/agent-workflow coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+  开源项目 · 单源信号"><a class="source-link" href="https://github.com/sample/agent-workflow" rel="noopener noreferrer" target="_blank">sample/agent-workflow</a>
+  Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+  开源项目 · 单源信号</li>
+</ul>
+</section><section aria-labelledby="产业链联动" class="briefing-section" data-confidence="unspecified" data-kind="industry" data-layer="midstream" data-search="产业链联动 新论文提出更可靠的多智能体协作评测方法 → sample/agent-workflow 两条独立信号共同指向「agent / ai 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。 新论文提出更可靠的多智能体协作评测方法 → openai 发布新的开发者工具，降低多智能体应用搭建门槛 两条独立信号共同指向「agent / ai 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。 新论文提出更可靠的多智能体协作评测方法 → 开发者讨论如何把 ai agent 接进真实工作流 两条独立信号共同指向「agent / ai 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。" data-title="产业链联动"><h2 id="产业链联动">产业链联动</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-13" data-confidence="unspecified" data-layer="midstream" data-search="新论文提出更可靠的多智能体协作评测方法 → sample/agent-workflow 两条独立信号共同指向「agent / ai 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。"><a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a> → <a class="source-link" href="https://github.com/sample/agent-workflow" rel="noopener noreferrer" target="_blank">sample/agent-workflow</a>
+    两条独立信号共同指向「Agent / AI 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。</li>
+<li class="briefing-card" data-card-id="card-14" data-confidence="unspecified" data-layer="midstream" data-search="新论文提出更可靠的多智能体协作评测方法 → openai 发布新的开发者工具，降低多智能体应用搭建门槛 两条独立信号共同指向「agent / ai 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。"><a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a> → <a class="source-link" href="https://example.com/openai-agent-tools" rel="noopener noreferrer" target="_blank">OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛</a>
+    两条独立信号共同指向「Agent / AI 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。</li>
+<li class="briefing-card" data-card-id="card-15" data-confidence="unspecified" data-layer="midstream" data-search="新论文提出更可靠的多智能体协作评测方法 → 开发者讨论如何把 ai agent 接进真实工作流 两条独立信号共同指向「agent / ai 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。"><a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a> → <a class="source-link" href="https://news.ycombinator.com/item?id=sample-agent" rel="noopener noreferrer" target="_blank">开发者讨论如何把 AI agent 接进真实工作流</a>
+    两条独立信号共同指向「Agent / AI 编码」：前者位于中游模型与平台，后者位于下游应用与服务。
+    这是产业主题关联，不代表两家公司存在直接合作或因果关系。</li>
+</ol>
+</section><section aria-labelledby="最新模型发布与更新" class="briefing-section" data-confidence="official" data-kind="model" data-layer="unspecified" data-search="最新模型发布与更新 sample ai 发布 sample-model-2 sample ai 官方发布新一代模型，重点关注能力、许可与可用渠道。
+    sample ai 官方 · 模型发布 · 时间待确认 · 官方确认" data-title="最新模型发布与更新"><h2 id="最新模型发布与更新">最新模型发布与更新</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-16" data-confidence="official" data-layer="unspecified" data-search="sample ai 发布 sample-model-2 sample ai 官方发布新一代模型，重点关注能力、许可与可用渠道。
+    sample ai 官方 · 模型发布 · 时间待确认 · 官方确认"><a class="source-link" href="https://example.com/sample-model-2" rel="noopener noreferrer" target="_blank">Sample AI 发布 Sample-Model-2</a>
+    Sample AI 官方发布新一代模型，重点关注能力、许可与可用渠道。
+    Sample AI 官方 · 模型发布 · 时间待确认 · 官方确认</li>
+</ol>
+</section><section aria-labelledby="产品与工具更新" class="briefing-section" data-confidence="single" data-kind="product" data-layer="downstream" data-search="产品与工具更新 sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 openai 发布新的开发者工具，降低多智能体应用搭建门槛 ai 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    agent / ai 编码 · openai / agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。" data-title="产品与工具更新"><h2 id="产品与工具更新">产品与工具更新</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-17" data-confidence="single" data-layer="downstream" data-search="sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://huggingface.co/sample-org/creator-video-model" rel="noopener noreferrer" target="_blank">sample-org/creator-video-model</a>
+    近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-18" data-confidence="single" data-layer="downstream" data-search="openai 发布新的开发者工具，降低多智能体应用搭建门槛 ai 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    agent / ai 编码 · openai / agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://example.com/openai-agent-tools" rel="noopener noreferrer" target="_blank">OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛</a>
+    AI 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    Agent / AI 编码 · OpenAI / Agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+</ol>
+</section><section aria-labelledby="应用层趋势" class="briefing-section" data-confidence="official" data-kind="application" data-layer="downstream" data-search="应用层趋势 creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 openai 发布新的开发者工具，降低多智能体应用搭建门槛 ai 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    agent / ai 编码 · openai / agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。" data-title="应用层趋势"><h2 id="应用层趋势">应用层趋势</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-19" data-confidence="official" data-layer="downstream" data-search="creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a>
+    这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+    AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-20" data-confidence="single" data-layer="downstream" data-search="openai 发布新的开发者工具，降低多智能体应用搭建门槛 ai 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    agent / ai 编码 · openai / agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://example.com/openai-agent-tools" rel="noopener noreferrer" target="_blank">OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛</a>
+    AI 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    Agent / AI 编码 · OpenAI / Agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+</ol>
+</section><section aria-labelledby="可能爆火的-ai-新闻" class="briefing-section" data-confidence="official" data-kind="hotspot" data-layer="upstream" data-search="可能爆火的 ai 新闻 ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 sample/agent-workflow coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    agent / ai 编码 · 开源生态 / agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    agent / ai 编码 · agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 ai 自动化初创公司完成新一轮融资 资本继续押注 ai 自动化，b 端工作流仍是商业化主线之一。
+    融资并购 · 融资/ipo · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 openai 发布新的开发者工具，降低多智能体应用搭建门槛 ai 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    agent / ai 编码 · openai / agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 nvidia expands ai inference infrastructure for enterprise workloads ai 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+    算力与硬件 · 端侧/硬件 / 采用/增长 · 可看 · 综合 73 · 内容 75 · 商业 52 · 匹配 73 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    上游基础设施 · 基础设施
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。" data-title="可能爆火的 AI 新闻"><h2 id="可能爆火的-ai-新闻">可能爆火的 AI 新闻</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-21" data-confidence="official" data-layer="downstream" data-search="ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-workflow-series-b" rel="noopener noreferrer" target="_blank">AI workflow startup raises $80M Series B for enterprise expansion</a>
+    企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-22" data-confidence="official" data-layer="downstream" data-search="creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a>
+    这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+    AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-23" data-confidence="single" data-layer="downstream" data-search="sample/agent-workflow coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    agent / ai 编码 · 开源生态 / agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://github.com/sample/agent-workflow" rel="noopener noreferrer" target="_blank">sample/agent-workflow</a>
+    Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    Agent / AI 编码 · 开源生态 / Agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-24" data-confidence="official" data-layer="midstream" data-search="新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    agent / ai 编码 · agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a>
+    研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    Agent / AI 编码 · Agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-25" data-confidence="single" data-layer="downstream" data-search="ai 自动化初创公司完成新一轮融资 资本继续押注 ai 自动化，b 端工作流仍是商业化主线之一。
+    融资并购 · 融资/ipo · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-startup-funding" rel="noopener noreferrer" target="_blank">AI 自动化初创公司完成新一轮融资</a>
+    资本继续押注 AI 自动化，B 端工作流仍是商业化主线之一。
+    融资并购 · 融资/IPO · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-26" data-confidence="single" data-layer="downstream" data-search="sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://huggingface.co/sample-org/creator-video-model" rel="noopener noreferrer" target="_blank">sample-org/creator-video-model</a>
+    近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-27" data-confidence="single" data-layer="downstream" data-search="openai 发布新的开发者工具，降低多智能体应用搭建门槛 ai 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    agent / ai 编码 · openai / agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://example.com/openai-agent-tools" rel="noopener noreferrer" target="_blank">OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛</a>
+    AI 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    Agent / AI 编码 · OpenAI / Agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 产品/功能更新
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-28" data-confidence="official" data-layer="upstream" data-search="nvidia expands ai inference infrastructure for enterprise workloads ai 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+    算力与硬件 · 端侧/硬件 / 采用/增长 · 可看 · 综合 73 · 内容 75 · 商业 52 · 匹配 73 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    上游基础设施 · 基础设施
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/nvidia-inference-infrastructure" rel="noopener noreferrer" target="_blank">NVIDIA expands AI inference infrastructure for enterprise workloads</a>
+    AI 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+    算力与硬件 · 端侧/硬件 / 采用/增长 · 可看 · 综合 73 · 内容 75 · 商业 52 · 匹配 73 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    上游基础设施 · 基础设施
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+</ol>
+</section><section aria-labelledby="ai-投融资与商业化" class="briefing-section" data-confidence="official" data-kind="funding" data-layer="downstream" data-search="ai 投融资与商业化 ai 自动化初创公司完成新一轮融资 资本继续押注 ai 自动化，b 端工作流仍是商业化主线之一。
+    融资并购 · 融资/ipo · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资 · 待官方复核
+    关键融资或商业数字仍需公司、投资方或监管披露确认。
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资 · 已核验
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。" data-title="AI 投融资与商业化"><h2 id="ai-投融资与商业化">AI 投融资与商业化</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-29" data-confidence="single" data-layer="downstream" data-search="ai 自动化初创公司完成新一轮融资 资本继续押注 ai 自动化，b 端工作流仍是商业化主线之一。
+    融资并购 · 融资/ipo · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资 · 待官方复核
+    关键融资或商业数字仍需公司、投资方或监管披露确认。
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-startup-funding" rel="noopener noreferrer" target="_blank">AI 自动化初创公司完成新一轮融资</a>
+    资本继续押注 AI 自动化，B 端工作流仍是商业化主线之一。
+    融资并购 · 融资/IPO · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资 · 待官方复核
+    关键融资或商业数字仍需公司、投资方或监管披露确认。
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-30" data-confidence="official" data-layer="downstream" data-search="ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资 · 已核验
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-workflow-series-b" rel="noopener noreferrer" target="_blank">AI workflow startup raises $80M Series B for enterprise expansion</a>
+    企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资 · 已核验
+    $80m · series b
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+</ol>
+</section><section aria-labelledby="模型公司官方账号动态" class="briefing-section" data-confidence="unspecified" data-kind="social" data-layer="unspecified" data-search="模型公司官方账号动态 python 本轮未直接抓到官方 x 帖子；codex 精编时会按官方账号清单继续检索。" data-title="模型公司官方账号动态"><h2 id="模型公司官方账号动态">模型公司官方账号动态</h2>
+<ul>
+<li class="briefing-card" data-card-id="card-31" data-confidence="unspecified" data-layer="unspecified" data-search="python 本轮未直接抓到官方 x 帖子；codex 精编时会按官方账号清单继续检索。">Python 本轮未直接抓到官方 X 帖子；Codex 精编时会按官方账号清单继续检索。</li>
+</ul>
+</section><section aria-labelledby="今日必须看" class="briefing-section" data-confidence="official" data-kind="must-read" data-layer="midstream" data-search="今日必须看 creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 主流交易平台上线新的链上资产分析功能 链上数据工具正在变成交易基础设施，安全和透明度会更受关注。
+    web3 叙事 · 安全 / web3 / 产品更新 · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 安全风险
+    适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。 ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 sample/agent-workflow coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    agent / ai 编码 · 开源生态 / agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    agent / ai 编码 · agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。" data-title="今日必须看"><h2 id="今日必须看">今日必须看</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-32" data-confidence="official" data-layer="downstream" data-search="creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a>
+    这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+    AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-33" data-confidence="single" data-layer="downstream" data-search="主流交易平台上线新的链上资产分析功能 链上数据工具正在变成交易基础设施，安全和透明度会更受关注。
+    web3 叙事 · 安全 / web3 / 产品更新 · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 安全风险
+    适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。"><a class="source-link" href="https://example.com/web3-analytics" rel="noopener noreferrer" target="_blank">主流交易平台上线新的链上资产分析功能</a>
+    链上数据工具正在变成交易基础设施，安全和透明度会更受关注。
+    Web3 叙事 · 安全 / Web3 / 产品更新 · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 安全风险
+    适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。</li>
+<li class="briefing-card" data-card-id="card-34" data-confidence="official" data-layer="downstream" data-search="ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-workflow-series-b" rel="noopener noreferrer" target="_blank">AI workflow startup raises $80M Series B for enterprise expansion</a>
+    企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-35" data-confidence="single" data-layer="downstream" data-search="sample/agent-workflow coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    agent / ai 编码 · 开源生态 / agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://github.com/sample/agent-workflow" rel="noopener noreferrer" target="_blank">sample/agent-workflow</a>
+    Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    Agent / AI 编码 · 开源生态 / Agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 开源项目
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-36" data-confidence="official" data-layer="midstream" data-search="新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    agent / ai 编码 · agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a>
+    研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    Agent / AI 编码 · Agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    中游模型与平台 · 研究
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+</ol>
+</section><section aria-labelledby="适合发-x-的选题" class="briefing-section" data-confidence="official" data-kind="content" data-layer="unspecified" data-search="适合发 x 的选题 今天这条 ai/web3 动态值得看：creator workflow product add...
+    适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    角度：这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。
+    形式：单帖 · 来源： creator workflow product adds enterprise deployment and paid collaboration 标签：采用/增长 / 合作/集成 web3 的下一条信息差，可能藏在「主流交易平台上线新的链上资产分析功能」里
+    可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    角度：从监管、市场情绪和普通用户风险切入，适合做信息差解读。
+    适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。
+    形式：thread · 来源： 主流交易平台上线新的链上资产分析功能 标签：安全 / web3 / 产品更新 资本还在押注什么？从「ai workflow startup ra...」看 ai 商业化信号
+    适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    角度：从资本为什么买单切入，顺手连接 b 端 ai 服务和商业化机会。
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。
+    形式：视觉/视频脚本 · 来源： ai workflow startup raises $80m series b for enterprise expansion 标签：融资/ipo ai agent 的下一波机会，可能藏在「sample/agent-workflow」里
+    可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    角度：从开发者效率、任务分发和真实工作流落地切入，别只讲模型参数。
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。
+    形式：单帖 · 来源： sample/agent-workflow 标签：开源生态 / agent ai agent 的下一波机会，可能藏在「新论文提出更可靠的多智能体协作评测方法」里
+    可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    角度：从开发者效率、任务分发和真实工作流落地切入，别只讲模型参数。
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。
+    形式：thread · 来源： 新论文提出更可靠的多智能体协作评测方法 标签：agent" data-title="适合发 X 的选题"><h2 id="适合发-x-的选题">适合发 X 的选题</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-37" data-confidence="official" data-layer="unspecified" data-search="今天这条 ai/web3 动态值得看：creator workflow product add...
+    适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    角度：这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。
+    形式：单帖 · 来源： creator workflow product adds enterprise deployment and paid collaboration 标签：采用/增长 / 合作/集成">今天这条 AI/Web3 动态值得看：Creator workflow product add...
+    适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    角度：这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。
+    形式：单帖 · 来源：<a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a>
+    标签：采用/增长 / 合作/集成</li>
+<li class="briefing-card" data-card-id="card-38" data-confidence="single" data-layer="unspecified" data-search="web3 的下一条信息差，可能藏在「主流交易平台上线新的链上资产分析功能」里
+    可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    角度：从监管、市场情绪和普通用户风险切入，适合做信息差解读。
+    适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。
+    形式：thread · 来源： 主流交易平台上线新的链上资产分析功能 标签：安全 / web3 / 产品更新">Web3 的下一条信息差，可能藏在「主流交易平台上线新的链上资产分析功能」里
+    可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    角度：从监管、市场情绪和普通用户风险切入，适合做信息差解读。
+    适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。
+    形式：thread · 来源：<a class="source-link" href="https://example.com/web3-analytics" rel="noopener noreferrer" target="_blank">主流交易平台上线新的链上资产分析功能</a>
+    标签：安全 / Web3 / 产品更新</li>
+<li class="briefing-card" data-card-id="card-39" data-confidence="official" data-layer="unspecified" data-search="资本还在押注什么？从「ai workflow startup ra...」看 ai 商业化信号
+    适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    角度：从资本为什么买单切入，顺手连接 b 端 ai 服务和商业化机会。
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。
+    形式：视觉/视频脚本 · 来源： ai workflow startup raises $80m series b for enterprise expansion 标签：融资/ipo">资本还在押注什么？从「AI workflow startup ra...」看 AI 商业化信号
+    适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    角度：从资本为什么买单切入，顺手连接 B 端 AI 服务和商业化机会。
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。
+    形式：视觉/视频脚本 · 来源：<a class="source-link" href="https://example.com/ai-workflow-series-b" rel="noopener noreferrer" target="_blank">AI workflow startup raises $80M Series B for enterprise expansion</a>
+    标签：融资/IPO</li>
+<li class="briefing-card" data-card-id="card-40" data-confidence="single" data-layer="unspecified" data-search="ai agent 的下一波机会，可能藏在「sample/agent-workflow」里
+    可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    角度：从开发者效率、任务分发和真实工作流落地切入，别只讲模型参数。
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。
+    形式：单帖 · 来源： sample/agent-workflow 标签：开源生态 / agent">AI Agent 的下一波机会，可能藏在「sample/agent-workflow」里
+    可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    角度：从开发者效率、任务分发和真实工作流落地切入，别只讲模型参数。
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。
+    形式：单帖 · 来源：<a class="source-link" href="https://github.com/sample/agent-workflow" rel="noopener noreferrer" target="_blank">sample/agent-workflow</a>
+    标签：开源生态 / Agent</li>
+<li class="briefing-card" data-card-id="card-41" data-confidence="official" data-layer="unspecified" data-search="ai agent 的下一波机会，可能藏在「新论文提出更可靠的多智能体协作评测方法」里
+    可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    角度：从开发者效率、任务分发和真实工作流落地切入，别只讲模型参数。
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。
+    形式：thread · 来源： 新论文提出更可靠的多智能体协作评测方法 标签：agent">AI Agent 的下一波机会，可能藏在「新论文提出更可靠的多智能体协作评测方法」里
+    可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    角度：从开发者效率、任务分发和真实工作流落地切入，别只讲模型参数。
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。
+    形式：thread · 来源：<a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a>
+    标签：Agent</li>
+</ol>
+</section><section aria-labelledby="b端-商业机会" class="briefing-section" data-confidence="official" data-kind="business" data-layer="downstream" data-search="b端/商业机会 ai 自动化初创公司完成新一轮融资 资本继续押注 ai 自动化，b 端工作流仍是商业化主线之一。
+    融资并购 · 融资/ipo · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。" data-title="B端/商业机会"><h2 id="b端-商业机会">B端/商业机会</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-42" data-confidence="single" data-layer="downstream" data-search="ai 自动化初创公司完成新一轮融资 资本继续押注 ai 自动化，b 端工作流仍是商业化主线之一。
+    融资并购 · 融资/ipo · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-startup-funding" rel="noopener noreferrer" target="_blank">AI 自动化初创公司完成新一轮融资</a>
+    资本继续押注 AI 自动化，B 端工作流仍是商业化主线之一。
+    融资并购 · 融资/IPO · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 融资
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-43" data-confidence="official" data-layer="downstream" data-search="ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-workflow-series-b" rel="noopener noreferrer" target="_blank">AI workflow startup raises $80M Series B for enterprise expansion</a>
+    企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。
+    融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 融资
+    $80m · series b
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-44" data-confidence="official" data-layer="downstream" data-search="creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a>
+    这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+    AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    首次出现 · 官方确认
+    下游应用与服务 · 客户采用/增长
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-45" data-confidence="single" data-layer="downstream" data-search="sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://huggingface.co/sample-org/creator-video-model" rel="noopener noreferrer" target="_blank">sample-org/creator-video-model</a>
+    近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    首次出现 · 单源信号
+    下游应用与服务 · 行业动态
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+</ol>
+</section><section aria-labelledby="持续跟踪" class="briefing-section" data-confidence="unspecified" data-kind="watchlist" data-layer="unspecified" data-search="持续跟踪 今天没有符合条件的条目。" data-title="持续跟踪"><h2 id="持续跟踪">持续跟踪</h2>
+<ul>
+<li class="briefing-card" data-card-id="card-46" data-confidence="unspecified" data-layer="unspecified" data-search="今天没有符合条件的条目。">今天没有符合条件的条目。</li>
+</ul>
+</section><section aria-labelledby="x-草稿" class="briefing-section" data-confidence="official" data-kind="draft" data-layer="unspecified" data-search="x 草稿 1. 今天这条 ai/web3 动态值得看：creator workflow product add... 单帖 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认 能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 来源： creator workflow product adds enterprise deployment and paid collaboration 今天看到一个 ai 动态：creator workflow product adds ente...
+
+这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+
+如果要做成内容，我会从“它改变了谁的工作流”这个角度切，而不是只复述新闻。 2. web3 的下一条信息差，可能藏在「主流交易平台上线新的链上资产分析功能」里 thread · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号 适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。 来源： 主流交易平台上线新的链上资产分析功能 1/ 这条 web3 动态值得拆一下：主流交易平台上线新的链上资产分析功能
+
+2/ 链上数据工具正在变成交易基础设施，安全和透明度会更受关注。
+
+3/ 我会把它放在三个维度看：监管、市场情绪、链上数据。
+
+4/ 真正的信息差通常不在标题里，而在它会改变哪些人的行为：交易者、机构、项目方，还是普通用户。 3. ai agent 的下一波机会，可能藏在「sample/agent-workflow」里 视觉/视频脚本 · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号 贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 来源： sample/agent-workflow 开场画面：sample/agent-workflow
+
+旁白：coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+
+画面 2：展示模型页面或产品演示，标出最关键的一处变化。
+
+收尾：它真正值得关注的，不是热度本身，而是接下来会改变谁的工作流、成本或分发入口。" data-title="X 草稿"><h2 id="x-草稿">X 草稿</h2>
+<h3>1. 今天这条 AI/Web3 动态值得看：Creator workflow product add...</h3>
+<p>单帖 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认<br/>
+能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。<br/>
+来源：<a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a></p>
+<pre class="copyable-code"><code class="language-text">今天看到一个 AI 动态：Creator workflow product adds ente...
+
+这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+
+如果要做成内容，我会从“它改变了谁的工作流”这个角度切，而不是只复述新闻。
+</code></pre>
+<h3>2. Web3 的下一条信息差，可能藏在「主流交易平台上线新的链上资产分析功能」里</h3>
+<p>thread · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号<br/>
+适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。<br/>
+来源：<a class="source-link" href="https://example.com/web3-analytics" rel="noopener noreferrer" target="_blank">主流交易平台上线新的链上资产分析功能</a></p>
+<pre class="copyable-code"><code class="language-text">1/ 这条 Web3 动态值得拆一下：主流交易平台上线新的链上资产分析功能
+
+2/ 链上数据工具正在变成交易基础设施，安全和透明度会更受关注。
+
+3/ 我会把它放在三个维度看：监管、市场情绪、链上数据。
+
+4/ 真正的信息差通常不在标题里，而在它会改变哪些人的行为：交易者、机构、项目方，还是普通用户。
+</code></pre>
+<h3>3. AI Agent 的下一波机会，可能藏在「sample/agent-workflow」里</h3>
+<p>视觉/视频脚本 · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号<br/>
+贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。<br/>
+来源：<a class="source-link" href="https://github.com/sample/agent-workflow" rel="noopener noreferrer" target="_blank">sample/agent-workflow</a></p>
+<pre class="copyable-code"><code class="language-text">开场画面：sample/agent-workflow
+
+旁白：Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+
+画面 2：展示模型页面或产品演示，标出最关键的一处变化。
+
+收尾：它真正值得关注的，不是热度本身，而是接下来会改变谁的工作流、成本或分发入口。
+</code></pre>
+</section><section aria-labelledby="ai-热点" class="briefing-section" data-confidence="official" data-kind="detail" data-layer="unspecified" data-search="ai 热点 creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    来源：official product blog | 示例数据
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    来源：arxiv | 示例数据
+    agent / ai 编码 · agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    来源：hugging face trending | 示例数据
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 nvidia expands ai inference infrastructure for enterprise workloads ai 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+    来源：nvidia blog | 示例数据
+    算力与硬件 · 端侧/硬件 / 采用/增长 · 可看 · 综合 73 · 内容 75 · 商业 52 · 匹配 73 · 时效 72 · 可信 94 · 官方确认
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 openai 发布新的开发者工具，降低多智能体应用搭建门槛 ai 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    来源：sample | 示例数据
+    agent / ai 编码 · openai / agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 开发者讨论如何把 ai agent 接进真实工作流 社区讨论重点从 demo 转向可靠性、权限和任务交付。
+    来源：hacker news | 示例数据
+    agent / ai 编码 · agent · 可看 · 综合 70 · 内容 73 · 商业 49 · 匹配 82 · 时效 72 · 可信 62 · 单源信号
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。 芯片公司推出面向端侧 ai 的新一代推理方案 端侧推理能力继续提升，硬件、应用和本地 ai 会一起受益。
+    来源：sample | 示例数据
+    算力与硬件 · 端侧/硬件 · 存档 · 综合 61 · 内容 73 · 商业 38 · 匹配 53 · 时效 72 · 可信 70 · 单源信号
+    可作为 ai 行业观察素材，优先看是否能转成 x 观点或工具测评。" data-title="AI 热点"><h2 id="ai-热点">AI 热点</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-47" data-confidence="official" data-layer="unspecified" data-search="creator workflow product adds enterprise deployment and paid collaboration 这条围绕「creator workflow product...」展开，可作为 ai 行业动态或工具趋势素材。
+    来源：official product blog | 示例数据
+    ai 行业动态 · 采用/增长 / 合作/集成 · 适合发 x · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/creator-product-adoption" rel="noopener noreferrer" target="_blank">Creator workflow product adds enterprise deployment and paid collaboration</a>
+    这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。
+    来源：Official Product Blog | 示例数据
+    AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-48" data-confidence="official" data-layer="unspecified" data-search="新论文提出更可靠的多智能体协作评测方法 研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    来源：arxiv | 示例数据
+    agent / ai 编码 · agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://arxiv.org/abs/2607.00001" rel="noopener noreferrer" target="_blank">新论文提出更可靠的多智能体协作评测方法</a>
+    研究关注多智能体协作在真实任务里的稳定性和可复现性。
+    来源：arXiv | 示例数据
+    Agent / AI 编码 · Agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-49" data-confidence="single" data-layer="unspecified" data-search="sample-org/creator-video-model 近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    来源：hugging face trending | 示例数据
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://huggingface.co/sample-org/creator-video-model" rel="noopener noreferrer" target="_blank">sample-org/creator-video-model</a>
+    近期热度上升的多模态模型，适合关注视频内容生产工作流。
+    来源：Hugging Face Trending | 示例数据
+    产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-50" data-confidence="official" data-layer="unspecified" data-search="nvidia expands ai inference infrastructure for enterprise workloads ai 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+    来源：nvidia blog | 示例数据
+    算力与硬件 · 端侧/硬件 / 采用/增长 · 可看 · 综合 73 · 内容 75 · 商业 52 · 匹配 73 · 时效 72 · 可信 94 · 官方确认
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/nvidia-inference-infrastructure" rel="noopener noreferrer" target="_blank">NVIDIA expands AI inference infrastructure for enterprise workloads</a>
+    AI 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。
+    来源：NVIDIA Blog | 示例数据
+    算力与硬件 · 端侧/硬件 / 采用/增长 · 可看 · 综合 73 · 内容 75 · 商业 52 · 匹配 73 · 时效 72 · 可信 94 · 官方确认
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-51" data-confidence="single" data-layer="unspecified" data-search="openai 发布新的开发者工具，降低多智能体应用搭建门槛 ai 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    来源：sample | 示例数据
+    agent / ai 编码 · openai / agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://example.com/openai-agent-tools" rel="noopener noreferrer" target="_blank">OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛</a>
+    AI 工具链门槛继续下降，开发者可以更快搭建多智能体应用。
+    来源：Sample | 示例数据
+    Agent / AI 编码 · OpenAI / Agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-52" data-confidence="single" data-layer="unspecified" data-search="开发者讨论如何把 ai agent 接进真实工作流 社区讨论重点从 demo 转向可靠性、权限和任务交付。
+    来源：hacker news | 示例数据
+    agent / ai 编码 · agent · 可看 · 综合 70 · 内容 73 · 商业 49 · 匹配 82 · 时效 72 · 可信 62 · 单源信号
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。"><a class="source-link" href="https://news.ycombinator.com/item?id=sample-agent" rel="noopener noreferrer" target="_blank">开发者讨论如何把 AI agent 接进真实工作流</a>
+    社区讨论重点从 demo 转向可靠性、权限和任务交付。
+    来源：Hacker News | 示例数据
+    Agent / AI 编码 · Agent · 可看 · 综合 70 · 内容 73 · 商业 49 · 匹配 82 · 时效 72 · 可信 62 · 单源信号
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。</li>
+<li class="briefing-card" data-card-id="card-53" data-confidence="single" data-layer="unspecified" data-search="芯片公司推出面向端侧 ai 的新一代推理方案 端侧推理能力继续提升，硬件、应用和本地 ai 会一起受益。
+    来源：sample | 示例数据
+    算力与硬件 · 端侧/硬件 · 存档 · 综合 61 · 内容 73 · 商业 38 · 匹配 53 · 时效 72 · 可信 70 · 单源信号
+    可作为 ai 行业观察素材，优先看是否能转成 x 观点或工具测评。"><a class="source-link" href="https://example.com/edge-ai-chip" rel="noopener noreferrer" target="_blank">芯片公司推出面向端侧 AI 的新一代推理方案</a>
+    端侧推理能力继续提升，硬件、应用和本地 AI 会一起受益。
+    来源：Sample | 示例数据
+    算力与硬件 · 端侧/硬件 · 存档 · 综合 61 · 内容 73 · 商业 38 · 匹配 53 · 时效 72 · 可信 70 · 单源信号
+    可作为 AI 行业观察素材，优先看是否能转成 X 观点或工具测评。</li>
+</ol>
+</section><section aria-labelledby="web3-热点" class="briefing-section" data-confidence="single" data-kind="detail" data-layer="unspecified" data-search="web3 热点 主流交易平台上线新的链上资产分析功能 链上数据工具正在变成交易基础设施，安全和透明度会更受关注。
+    来源：sample | 示例数据 | neutral
+    web3 叙事 · 安全 / web3 / 产品更新 · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。" data-title="Web3 热点"><h2 id="web3-热点">Web3 热点</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-54" data-confidence="single" data-layer="unspecified" data-search="主流交易平台上线新的链上资产分析功能 链上数据工具正在变成交易基础设施，安全和透明度会更受关注。
+    来源：sample | 示例数据 | neutral
+    web3 叙事 · 安全 / web3 / 产品更新 · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。"><a class="source-link" href="https://example.com/web3-analytics" rel="noopener noreferrer" target="_blank">主流交易平台上线新的链上资产分析功能</a>
+    链上数据工具正在变成交易基础设施，安全和透明度会更受关注。
+    来源：Sample | 示例数据 | Neutral
+    Web3 叙事 · 安全 / Web3 / 产品更新 · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号
+    适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。</li>
+</ol>
+</section><section aria-labelledby="投资-经济" class="briefing-section" data-confidence="official" data-kind="detail" data-layer="unspecified" data-search="投资 &amp; 经济 ai 自动化初创公司完成新一轮融资 资本继续押注 ai 自动化，b 端工作流仍是商业化主线之一。
+    来源：sample | 示例数据
+    融资并购 · 融资/ipo · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。 ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    来源：company newsroom / lead investor | 示例数据
+    相关来源： lead investor 融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。" data-title="投资 &amp; 经济"><h2 id="投资-经济">投资 &amp; 经济</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-55" data-confidence="single" data-layer="unspecified" data-search="ai 自动化初创公司完成新一轮融资 资本继续押注 ai 自动化，b 端工作流仍是商业化主线之一。
+    来源：sample | 示例数据
+    融资并购 · 融资/ipo · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-startup-funding" rel="noopener noreferrer" target="_blank">AI 自动化初创公司完成新一轮融资</a>
+    资本继续押注 AI 自动化，B 端工作流仍是商业化主线之一。
+    来源：Sample | 示例数据
+    融资并购 · 融资/IPO · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+<li class="briefing-card" data-card-id="card-56" data-confidence="official" data-layer="unspecified" data-search="ai workflow startup raises $80m series b for enterprise expansion 企业开始追问 ai 投入回报，商业化效率比单纯讲概念更重要。
+    来源：company newsroom / lead investor | 示例数据
+    相关来源： lead investor 融资并购 · 融资/ipo · 适合发 x · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    能连接到 b 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。"><a class="source-link" href="https://example.com/ai-workflow-series-b" rel="noopener noreferrer" target="_blank">AI workflow startup raises $80M Series B for enterprise expansion</a>
+    企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。
+    来源：Company Newsroom / Lead Investor | 示例数据
+    相关来源：<a class="source-link" href="https://example.com/investor-ai-workflow-series-b" rel="noopener noreferrer" target="_blank">Lead Investor</a>
+    融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认
+    能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。</li>
+</ol>
+</section><section aria-labelledby="github-优质项目" class="briefing-section" data-confidence="single" data-kind="detail" data-layer="unspecified" data-search="github 优质项目 sample/agent-workflow - python | 12,345 stars | 今日新增 321 stars today
+    coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    agent / ai 编码 · 开源生态 / agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。
+    a practical workflow toolkit for ai agents. sample/web3-indexer - typescript | 8,888 stars | 今日新增 188 stars today
+    web3 数据或链上基础设施项目，适合观察开发者工具机会。
+    web3 工具 · 开源生态 / web3 · 可看 · 综合 71 · 内容 78 · 商业 38 · 匹配 85 · 时效 72 · 可信 70 · 单源信号
+    适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。
+    simple web3 data indexer for builders." data-title="GitHub 优质项目"><h2 id="github-优质项目">GitHub 优质项目</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-57" data-confidence="single" data-layer="unspecified" data-search="sample/agent-workflow - python | 12,345 stars | 今日新增 321 stars today
+    coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    agent / ai 编码 · 开源生态 / agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    贴合你正在用的 codex、claude code 和 agent 工作流，适合做工具测评或效率流内容。
+    a practical workflow toolkit for ai agents."><a class="source-link" href="https://github.com/sample/agent-workflow" rel="noopener noreferrer" target="_blank">sample/agent-workflow</a> - Python | 12,345 stars | 今日新增 321 stars today
+    Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。
+    Agent / AI 编码 · 开源生态 / Agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号
+    贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。
+    A practical workflow toolkit for AI agents.</li>
+<li class="briefing-card" data-card-id="card-58" data-confidence="single" data-layer="unspecified" data-search="sample/web3-indexer - typescript | 8,888 stars | 今日新增 188 stars today
+    web3 数据或链上基础设施项目，适合观察开发者工具机会。
+    web3 工具 · 开源生态 / web3 · 可看 · 综合 71 · 内容 78 · 商业 38 · 匹配 85 · 时效 72 · 可信 70 · 单源信号
+    适合做 web3 信息差、监管变化、市场情绪或链上基础设施解读。
+    simple web3 data indexer for builders."><a class="source-link" href="https://github.com/sample/web3-indexer" rel="noopener noreferrer" target="_blank">sample/web3-indexer</a> - TypeScript | 8,888 stars | 今日新增 188 stars today
+    Web3 数据或链上基础设施项目，适合观察开发者工具机会。
+    Web3 工具 · 开源生态 / Web3 · 可看 · 综合 71 · 内容 78 · 商业 38 · 匹配 85 · 时效 72 · 可信 70 · 单源信号
+    适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。
+    Simple Web3 data indexer for builders.</li>
+</ol>
+</section><section aria-labelledby="今日选题素材" class="briefing-section" data-confidence="unspecified" data-kind="detail" data-layer="unspecified" data-search="今日选题素材 「creator workflow product add...」：适合拆成 ai 工具链/行业趋势解读 「开源项目观察」sample/agent-workflow 为什么今天值得看 「web3 情绪温度计」从 主流交易平台上线新的链上资产分析功能 看市场叙事 「融资风向」ai 自动化初创公司完成新一轮融资 背后的 b 端机会 「今日 ai/web3 信息差」把新闻整理成 3 个普通人能用的机会 生成时间：2026-08-30t10:23:14" data-title="今日选题素材"><h2 id="今日选题素材">今日选题素材</h2>
+<ol>
+<li class="briefing-card" data-card-id="card-59" data-confidence="unspecified" data-layer="unspecified" data-search="「creator workflow product add...」：适合拆成 ai 工具链/行业趋势解读">「Creator workflow product add...」：适合拆成 AI 工具链/行业趋势解读</li>
+<li class="briefing-card" data-card-id="card-60" data-confidence="unspecified" data-layer="unspecified" data-search="「开源项目观察」sample/agent-workflow 为什么今天值得看">「开源项目观察」sample/agent-workflow 为什么今天值得看</li>
+<li class="briefing-card" data-card-id="card-61" data-confidence="unspecified" data-layer="unspecified" data-search="「web3 情绪温度计」从 主流交易平台上线新的链上资产分析功能 看市场叙事">「Web3 情绪温度计」从 主流交易平台上线新的链上资产分析功能 看市场叙事</li>
+<li class="briefing-card" data-card-id="card-62" data-confidence="unspecified" data-layer="unspecified" data-search="「融资风向」ai 自动化初创公司完成新一轮融资 背后的 b 端机会">「融资风向」AI 自动化初创公司完成新一轮融资 背后的 B 端机会</li>
+<li class="briefing-card" data-card-id="card-63" data-confidence="unspecified" data-layer="unspecified" data-search="「今日 ai/web3 信息差」把新闻整理成 3 个普通人能用的机会">「今日 AI/Web3 信息差」把新闻整理成 3 个普通人能用的机会</li>
+</ol>
+<blockquote>
+<p>生成时间：2026-08-30T10:23:14</p>
+</blockquote>
+<hr/>
+</section><section aria-labelledby="支持这个项目-support-the-project" class="briefing-section" data-confidence="unspecified" data-kind="support" data-layer="unspecified" data-search="支持这个项目 / support the project 如果这份早报帮你节省了筛选 ai 信息的时间，欢迎给项目点个 star。你的支持会让它继续更新、继续变得更好。 if this briefing saves you time finding useful ai signals, please consider giving the project a star. your support helps it keep improving. 项目地址 / repository: rion-wu-tech/ai-daily-briefing" data-title="支持这个项目 / Support the Project"><h2 id="支持这个项目-support-the-project">支持这个项目 / Support the Project</h2>
+<p>如果这份早报帮你节省了筛选 AI 信息的时间，欢迎给项目点个 Star。你的支持会让它继续更新、继续变得更好。</p>
+<p>If this briefing saves you time finding useful AI signals, please consider giving the project a Star. Your support helps it keep improving.</p>
+<p>项目地址 / Repository: <a class="source-link" href="https://github.com/Rion-Wu-tech/ai-daily-briefing" rel="noopener noreferrer" target="_blank">Rion-Wu-tech/ai-daily-briefing</a></p></section></div><div class="empty-state" id="empty-state">没有符合当前条件的内容，请调整搜索或筛选条件。</div></main>
+    </div>
+  </div>
+
+  <script id="source-markdown" type="application/json">"# Rion 每日早报 · 2026.08.30 周日\n\n## 相比昨天的新变化\n\n1. [Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n   这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n   AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 客户采用/增长\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [AI workflow startup raises $80M Series B for enterprise expansion](https://example.com/ai-workflow-series-b)\n   企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。\n   融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 融资\n   $80m · series b\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n3. [sample/agent-workflow](https://github.com/sample/agent-workflow)\n   Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。\n   Agent / AI 编码 · 开源生态 / Agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 开源项目\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n4. [新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001)\n   研究关注多智能体协作在真实任务里的稳定性和可复现性。\n   Agent / AI 编码 · Agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   中游模型与平台 · 研究\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n5. [sample-org/creator-video-model](https://huggingface.co/sample-org/creator-video-model)\n   近期热度上升的多模态模型，适合关注视频内容生产工作流。\n   产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 行业动态\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n\n## AI 产业链全景\n\n### 上游｜算力、芯片与基础设施\n\n- [NVIDIA expands AI inference infrastructure for enterprise workloads](https://example.com/nvidia-inference-infrastructure)\n  AI 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。\n  基础设施 · 官方确认\n- [芯片公司推出面向端侧 AI 的新一代推理方案](https://example.com/edge-ai-chip)\n  端侧推理能力继续提升，硬件、应用和本地 AI 会一起受益。\n  基础设施 · 单源信号\n\n### 中游｜模型、平台与开发生态\n\n- [新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001)\n  研究关注多智能体协作在真实任务里的稳定性和可复现性。\n  研究 · 官方确认\n- [Sample AI 发布 Sample-Model-2](https://example.com/sample-model-2)\n  Sample AI 官方发布新一代模型，重点关注能力、许可与可用渠道。\n  模型发布/更新 · 官方确认\n\n### 下游｜应用、工具与行业落地\n\n- [Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n  这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n  客户采用/增长 · 官方确认\n- [AI workflow startup raises $80M Series B for enterprise expansion](https://example.com/ai-workflow-series-b)\n  企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。\n  融资 · 官方确认\n- [sample/agent-workflow](https://github.com/sample/agent-workflow)\n  Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。\n  开源项目 · 单源信号\n\n## 产业链联动\n\n1. [新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001) → [sample/agent-workflow](https://github.com/sample/agent-workflow)\n   两条独立信号共同指向「Agent / AI 编码」：前者位于中游模型与平台，后者位于下游应用与服务。\n   这是产业主题关联，不代表两家公司存在直接合作或因果关系。\n2. [新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001) → [OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛](https://example.com/openai-agent-tools)\n   两条独立信号共同指向「Agent / AI 编码」：前者位于中游模型与平台，后者位于下游应用与服务。\n   这是产业主题关联，不代表两家公司存在直接合作或因果关系。\n3. [新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001) → [开发者讨论如何把 AI agent 接进真实工作流](https://news.ycombinator.com/item?id=sample-agent)\n   两条独立信号共同指向「Agent / AI 编码」：前者位于中游模型与平台，后者位于下游应用与服务。\n   这是产业主题关联，不代表两家公司存在直接合作或因果关系。\n\n## 最新模型发布与更新\n\n1. [Sample AI 发布 Sample-Model-2](https://example.com/sample-model-2)\n   Sample AI 官方发布新一代模型，重点关注能力、许可与可用渠道。\n   Sample AI 官方 · 模型发布 · 时间待确认 · 官方确认\n\n## 产品与工具更新\n\n1. [sample-org/creator-video-model](https://huggingface.co/sample-org/creator-video-model)\n   近期热度上升的多模态模型，适合关注视频内容生产工作流。\n   产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 行业动态\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛](https://example.com/openai-agent-tools)\n   AI 工具链门槛继续下降，开发者可以更快搭建多智能体应用。\n   Agent / AI 编码 · OpenAI / Agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 产品/功能更新\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n\n## 应用层趋势\n\n1. [Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n   这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n   AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 客户采用/增长\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛](https://example.com/openai-agent-tools)\n   AI 工具链门槛继续下降，开发者可以更快搭建多智能体应用。\n   Agent / AI 编码 · OpenAI / Agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 产品/功能更新\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n\n## 可能爆火的 AI 新闻\n\n1. [AI workflow startup raises $80M Series B for enterprise expansion](https://example.com/ai-workflow-series-b)\n   企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。\n   融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 融资\n   $80m · series b\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n   这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n   AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 客户采用/增长\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n3. [sample/agent-workflow](https://github.com/sample/agent-workflow)\n   Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。\n   Agent / AI 编码 · 开源生态 / Agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 开源项目\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n4. [新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001)\n   研究关注多智能体协作在真实任务里的稳定性和可复现性。\n   Agent / AI 编码 · Agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   中游模型与平台 · 研究\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n5. [AI 自动化初创公司完成新一轮融资](https://example.com/ai-startup-funding)\n   资本继续押注 AI 自动化，B 端工作流仍是商业化主线之一。\n   融资并购 · 融资/IPO · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 融资\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n6. [sample-org/creator-video-model](https://huggingface.co/sample-org/creator-video-model)\n   近期热度上升的多模态模型，适合关注视频内容生产工作流。\n   产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 行业动态\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n7. [OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛](https://example.com/openai-agent-tools)\n   AI 工具链门槛继续下降，开发者可以更快搭建多智能体应用。\n   Agent / AI 编码 · OpenAI / Agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 产品/功能更新\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n8. [NVIDIA expands AI inference infrastructure for enterprise workloads](https://example.com/nvidia-inference-infrastructure)\n   AI 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。\n   算力与硬件 · 端侧/硬件 / 采用/增长 · 可看 · 综合 73 · 内容 75 · 商业 52 · 匹配 73 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   上游基础设施 · 基础设施\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n\n## AI 投融资与商业化\n\n1. [AI 自动化初创公司完成新一轮融资](https://example.com/ai-startup-funding)\n   资本继续押注 AI 自动化，B 端工作流仍是商业化主线之一。\n   融资并购 · 融资/IPO · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 融资 · 待官方复核\n   关键融资或商业数字仍需公司、投资方或监管披露确认。\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [AI workflow startup raises $80M Series B for enterprise expansion](https://example.com/ai-workflow-series-b)\n   企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。\n   融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 融资 · 已核验\n   $80m · series b\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n\n## 模型公司官方账号动态\n\n- Python 本轮未直接抓到官方 X 帖子；Codex 精编时会按官方账号清单继续检索。\n\n## 今日必须看\n\n1. [Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n   这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n   AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 客户采用/增长\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [主流交易平台上线新的链上资产分析功能](https://example.com/web3-analytics)\n   链上数据工具正在变成交易基础设施，安全和透明度会更受关注。\n   Web3 叙事 · 安全 / Web3 / 产品更新 · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 安全风险\n   适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。\n3. [AI workflow startup raises $80M Series B for enterprise expansion](https://example.com/ai-workflow-series-b)\n   企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。\n   融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 融资\n   $80m · series b\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n4. [sample/agent-workflow](https://github.com/sample/agent-workflow)\n   Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。\n   Agent / AI 编码 · 开源生态 / Agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 开源项目\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n5. [新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001)\n   研究关注多智能体协作在真实任务里的稳定性和可复现性。\n   Agent / AI 编码 · Agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   中游模型与平台 · 研究\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n\n## 适合发 X 的选题\n\n1. 今天这条 AI/Web3 动态值得看：Creator workflow product add...\n   适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认\n   角度：这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n   形式：单帖 · 来源：[Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n   标签：采用/增长 / 合作/集成\n2. Web3 的下一条信息差，可能藏在「主流交易平台上线新的链上资产分析功能」里\n   可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号\n   角度：从监管、市场情绪和普通用户风险切入，适合做信息差解读。\n   适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。\n   形式：thread · 来源：[主流交易平台上线新的链上资产分析功能](https://example.com/web3-analytics)\n   标签：安全 / Web3 / 产品更新\n3. 资本还在押注什么？从「AI workflow startup ra...」看 AI 商业化信号\n   适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认\n   角度：从资本为什么买单切入，顺手连接 B 端 AI 服务和商业化机会。\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n   形式：视觉/视频脚本 · 来源：[AI workflow startup raises $80M Series B for enterprise expansion](https://example.com/ai-workflow-series-b)\n   标签：融资/IPO\n4. AI Agent 的下一波机会，可能藏在「sample/agent-workflow」里\n   可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号\n   角度：从开发者效率、任务分发和真实工作流落地切入，别只讲模型参数。\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n   形式：单帖 · 来源：[sample/agent-workflow](https://github.com/sample/agent-workflow)\n   标签：开源生态 / Agent\n5. AI Agent 的下一波机会，可能藏在「新论文提出更可靠的多智能体协作评测方法」里\n   可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认\n   角度：从开发者效率、任务分发和真实工作流落地切入，别只讲模型参数。\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n   形式：thread · 来源：[新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001)\n   标签：Agent\n\n## B端/商业机会\n\n1. [AI 自动化初创公司完成新一轮融资](https://example.com/ai-startup-funding)\n   资本继续押注 AI 自动化，B 端工作流仍是商业化主线之一。\n   融资并购 · 融资/IPO · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 融资\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [AI workflow startup raises $80M Series B for enterprise expansion](https://example.com/ai-workflow-series-b)\n   企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。\n   融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 融资\n   $80m · series b\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n3. [Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n   这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n   AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认\n   首次出现 · 官方确认\n   下游应用与服务 · 客户采用/增长\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n4. [sample-org/creator-video-model](https://huggingface.co/sample-org/creator-video-model)\n   近期热度上升的多模态模型，适合关注视频内容生产工作流。\n   产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号\n   首次出现 · 单源信号\n   下游应用与服务 · 行业动态\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n\n## 持续跟踪\n\n- 今天没有符合条件的条目。\n\n## X 草稿\n\n### 1. 今天这条 AI/Web3 动态值得看：Creator workflow product add...\n单帖 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认  \n能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。  \n来源：[Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n\n```text\n今天看到一个 AI 动态：Creator workflow product adds ente...\n\n这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n\n如果要做成内容，我会从“它改变了谁的工作流”这个角度切，而不是只复述新闻。\n```\n\n### 2. Web3 的下一条信息差，可能藏在「主流交易平台上线新的链上资产分析功能」里\nthread · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号  \n适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。  \n来源：[主流交易平台上线新的链上资产分析功能](https://example.com/web3-analytics)\n\n```text\n1/ 这条 Web3 动态值得拆一下：主流交易平台上线新的链上资产分析功能\n\n2/ 链上数据工具正在变成交易基础设施，安全和透明度会更受关注。\n\n3/ 我会把它放在三个维度看：监管、市场情绪、链上数据。\n\n4/ 真正的信息差通常不在标题里，而在它会改变哪些人的行为：交易者、机构、项目方，还是普通用户。\n```\n\n### 3. AI Agent 的下一波机会，可能藏在「sample/agent-workflow」里\n视觉/视频脚本 · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号  \n贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。  \n来源：[sample/agent-workflow](https://github.com/sample/agent-workflow)\n\n```text\n开场画面：sample/agent-workflow\n\n旁白：Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。\n\n画面 2：展示模型页面或产品演示，标出最关键的一处变化。\n\n收尾：它真正值得关注的，不是热度本身，而是接下来会改变谁的工作流、成本或分发入口。\n```\n\n## AI 热点\n\n1. [Creator workflow product adds enterprise deployment and paid collaboration](https://example.com/creator-product-adoption)\n   这条围绕「Creator workflow product...」展开，可作为 AI 行业动态或工具趋势素材。\n   来源：Official Product Blog | 示例数据\n   AI 行业动态 · 采用/增长 / 合作/集成 · 适合发 X · 综合 77 · 内容 73 · 商业 66 · 匹配 81 · 时效 72 · 可信 94 · 官方确认\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [新论文提出更可靠的多智能体协作评测方法](https://arxiv.org/abs/2607.00001)\n   研究关注多智能体协作在真实任务里的稳定性和可复现性。\n   来源：arXiv | 示例数据\n   Agent / AI 编码 · Agent · 可看 · 综合 74 · 内容 75 · 商业 46 · 匹配 80 · 时效 72 · 可信 94 · 官方确认\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n3. [sample-org/creator-video-model](https://huggingface.co/sample-org/creator-video-model)\n   近期热度上升的多模态模型，适合关注视频内容生产工作流。\n   来源：Hugging Face Trending | 示例数据\n   产品发布/更新 · 视频/多模态 · 可看 · 综合 74 · 内容 71 · 商业 60 · 匹配 86 · 时效 72 · 可信 76 · 单源信号\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n4. [NVIDIA expands AI inference infrastructure for enterprise workloads](https://example.com/nvidia-inference-infrastructure)\n   AI 公司开始向芯片和算力基础设施延伸，说明底层成本和供应链越来越关键。\n   来源：NVIDIA Blog | 示例数据\n   算力与硬件 · 端侧/硬件 / 采用/增长 · 可看 · 综合 73 · 内容 75 · 商业 52 · 匹配 73 · 时效 72 · 可信 94 · 官方确认\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n5. [OpenAI 发布新的开发者工具，降低多智能体应用搭建门槛](https://example.com/openai-agent-tools)\n   AI 工具链门槛继续下降，开发者可以更快搭建多智能体应用。\n   来源：Sample | 示例数据\n   Agent / AI 编码 · OpenAI / Agent / 产品更新 · 可看 · 综合 73 · 内容 81 · 商业 46 · 匹配 83 · 时效 72 · 可信 70 · 单源信号\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n6. [开发者讨论如何把 AI agent 接进真实工作流](https://news.ycombinator.com/item?id=sample-agent)\n   社区讨论重点从 demo 转向可靠性、权限和任务交付。\n   来源：Hacker News | 示例数据\n   Agent / AI 编码 · Agent · 可看 · 综合 70 · 内容 73 · 商业 49 · 匹配 82 · 时效 72 · 可信 62 · 单源信号\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n7. [芯片公司推出面向端侧 AI 的新一代推理方案](https://example.com/edge-ai-chip)\n   端侧推理能力继续提升，硬件、应用和本地 AI 会一起受益。\n   来源：Sample | 示例数据\n   算力与硬件 · 端侧/硬件 · 存档 · 综合 61 · 内容 73 · 商业 38 · 匹配 53 · 时效 72 · 可信 70 · 单源信号\n   可作为 AI 行业观察素材，优先看是否能转成 X 观点或工具测评。\n\n## Web3 热点\n\n1. [主流交易平台上线新的链上资产分析功能](https://example.com/web3-analytics)\n   链上数据工具正在变成交易基础设施，安全和透明度会更受关注。\n   来源：Sample | 示例数据 | Neutral\n   Web3 叙事 · 安全 / Web3 / 产品更新 · 可看 · 综合 67 · 内容 76 · 商业 38 · 匹配 71 · 时效 72 · 可信 70 · 单源信号\n   适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。\n\n## 投资 & 经济\n\n1. [AI 自动化初创公司完成新一轮融资](https://example.com/ai-startup-funding)\n   资本继续押注 AI 自动化，B 端工作流仍是商业化主线之一。\n   来源：Sample | 示例数据\n   融资并购 · 融资/IPO · 可看 · 综合 74 · 内容 72 · 商业 74 · 匹配 80 · 时效 72 · 可信 70 · 单源信号\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n2. [AI workflow startup raises $80M Series B for enterprise expansion](https://example.com/ai-workflow-series-b)\n   企业开始追问 AI 投入回报，商业化效率比单纯讲概念更重要。\n   来源：Company Newsroom / Lead Investor | 示例数据\n   相关来源：[Lead Investor](https://example.com/investor-ai-workflow-series-b)\n   融资并购 · 融资/IPO · 适合发 X · 综合 77 · 内容 75 · 商业 67 · 匹配 79 · 时效 72 · 可信 94 · 官方确认\n   能连接到 B 端服务、企业提效或工作流改造，适合发展成案例、咨询或产品 demo。\n\n## GitHub 优质项目\n\n1. [sample/agent-workflow](https://github.com/sample/agent-workflow) - Python | 12,345 stars | 今日新增 321 stars today\n   Coding agent 相关项目，重点是多 agent 协作、审代码或任务分发。\n   Agent / AI 编码 · 开源生态 / Agent · 可看 · 综合 75 · 内容 78 · 商业 49 · 匹配 90 · 时效 72 · 可信 70 · 单源信号\n   贴合你正在用的 Codex、Claude Code 和 Agent 工作流，适合做工具测评或效率流内容。\n   A practical workflow toolkit for AI agents.\n2. [sample/web3-indexer](https://github.com/sample/web3-indexer) - TypeScript | 8,888 stars | 今日新增 188 stars today\n   Web3 数据或链上基础设施项目，适合观察开发者工具机会。\n   Web3 工具 · 开源生态 / Web3 · 可看 · 综合 71 · 内容 78 · 商业 38 · 匹配 85 · 时效 72 · 可信 70 · 单源信号\n   适合做 Web3 信息差、监管变化、市场情绪或链上基础设施解读。\n   Simple Web3 data indexer for builders.\n\n## 今日选题素材\n\n1. 「Creator workflow product add...」：适合拆成 AI 工具链/行业趋势解读\n2. 「开源项目观察」sample/agent-workflow 为什么今天值得看\n3. 「Web3 情绪温度计」从 主流交易平台上线新的链上资产分析功能 看市场叙事\n4. 「融资风向」AI 自动化初创公司完成新一轮融资 背后的 B 端机会\n5. 「今日 AI/Web3 信息差」把新闻整理成 3 个普通人能用的机会\n\n> 生成时间：2026-08-30T10:23:14\n\n---\n\n## 支持这个项目 / Support the Project\n\n如果这份早报帮你节省了筛选 AI 信息的时间，欢迎给项目点个 Star。你的支持会让它继续更新、继续变得更好。\n\nIf this briefing saves you time finding useful AI signals, please consider giving the project a Star. Your support helps it keep improving.\n\n项目地址 / Repository: [Rion-Wu-tech/ai-daily-briefing](https://github.com/Rion-Wu-tech/ai-daily-briefing)"</script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const search = document.getElementById('briefing-search');
+      const confidence = document.getElementById('confidence-filter');
+      const layer = document.getElementById('layer-filter');
+      const savedFilter = document.getElementById('saved-filter');
+      const filterStatus = document.getElementById('filter-status');
+      const emptyState = document.getElementById('empty-state');
+      const cards = [...document.querySelectorAll('.briefing-card')];
+      const sections = [...document.querySelectorAll('.briefing-section')];
+      const storageKey = 'daily-briefing:saved:' + location.pathname;
+      const readSaved = () => {
+        try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+        catch (error) { return []; }
+      };
+      let saved = new Set(readSaved());
+
+      const normalize = (value) => (value || '').trim().toLowerCase();
+      const persist = () => {
+        try { localStorage.setItem(storageKey, JSON.stringify([...saved])); }
+        catch (error) { /* File URLs may disable storage; the page still works. */ }
+      };
+      const copyText = async (value) => {
+        if (navigator.clipboard?.writeText) {
+          try { await navigator.clipboard.writeText(value); return true; }
+          catch (error) { /* Fall through to the local textarea fallback. */ }
+        }
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand('copy');
+        textarea.remove();
+        return copied;
+      };
+
+      cards.forEach((card) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'save-card';
+        button.innerHTML = '&#9734;';
+        button.title = '收藏这条内容';
+        button.setAttribute('aria-label', '收藏这条内容');
+        const id = card.dataset.cardId;
+        const refresh = () => {
+          const active = saved.has(id);
+          button.setAttribute('aria-pressed', String(active));
+          button.innerHTML = active ? '&#9733;' : '&#9734;';
+        };
+        button.addEventListener('click', () => {
+          saved.has(id) ? saved.delete(id) : saved.add(id);
+          persist();
+          refresh();
+          applyFilters();
+        });
+        refresh();
+        card.appendChild(button);
+      });
+
+      document.querySelectorAll('pre.copyable-code').forEach((block) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'copy-code';
+        button.textContent = '复制';
+        button.addEventListener('click', async () => {
+          const copied = await copyText(block.innerText.replace(/^复制/, '').trim());
+          button.textContent = copied ? '已复制' : '复制失败';
+          setTimeout(() => button.textContent = '复制', 1200);
+        });
+        block.appendChild(button);
+      });
+
+      function applyFilters() {
+        const query = normalize(search.value);
+        const confidenceValue = confidence.value;
+        const layerValue = layer.value;
+        const savedOnly = savedFilter.getAttribute('aria-pressed') === 'true';
+        let visibleCards = 0;
+        let visibleSections = 0;
+
+        sections.forEach((section) => {
+          const sectionCards = [...section.querySelectorAll('.briefing-card')];
+          const sectionMatchesQuery = !query || normalize(section.dataset.search).includes(query);
+          let sectionCardMatches = 0;
+
+          sectionCards.forEach((card) => {
+            const queryMatch = !query || normalize(card.dataset.search).includes(query) || normalize(section.dataset.title).includes(query);
+            const confidenceMatch = confidenceValue === 'all' || card.dataset.confidence === confidenceValue;
+            const layerMatch = layerValue === 'all' || card.dataset.layer === layerValue;
+            const savedMatch = !savedOnly || saved.has(card.dataset.cardId);
+            const show = queryMatch && confidenceMatch && layerMatch && savedMatch;
+            card.hidden = !show;
+            if (show) { sectionCardMatches += 1; visibleCards += 1; }
+          });
+
+          const filtersAreOpen = confidenceValue === 'all' && layerValue === 'all' && !savedOnly;
+          const showSection = sectionCards.length
+            ? sectionCardMatches > 0
+            : filtersAreOpen && sectionMatchesQuery;
+          section.hidden = !showSection;
+          if (showSection) visibleSections += 1;
+        });
+
+        document.querySelectorAll('.section-nav a').forEach((link) => {
+          const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+          link.hidden = !target || Boolean(target.closest('.briefing-section')?.hidden);
+        });
+
+        emptyState.classList.toggle('visible', visibleSections === 0);
+        filterStatus.textContent = `显示 ${visibleSections} 个栏目 / ${visibleCards} 条卡片`;
+      }
+
+      search.addEventListener('input', applyFilters);
+      confidence.addEventListener('change', applyFilters);
+      layer.addEventListener('change', applyFilters);
+      savedFilter.addEventListener('click', () => {
+        const next = savedFilter.getAttribute('aria-pressed') !== 'true';
+        savedFilter.setAttribute('aria-pressed', String(next));
+        applyFilters();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === '/' && document.activeElement !== search) {
+          event.preventDefault();
+          search.focus();
+        }
+        if (event.key === 'Escape' && document.activeElement === search) {
+          search.value = '';
+          search.blur();
+          applyFilters();
+        }
+      });
+
+      let storedTheme = '';
+      try { storedTheme = localStorage.getItem('daily-briefing:theme') || ''; }
+      catch (error) { /* Use the system preference when storage is unavailable. */ }
+      const preferredTheme = storedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      root.dataset.theme = preferredTheme;
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('daily-briefing:theme', root.dataset.theme); }
+        catch (error) { /* Theme switching still works for the current page. */ }
+      });
+
+      document.getElementById('print-page').addEventListener('click', () => window.print());
+      document.getElementById('download-markdown').addEventListener('click', () => {
+        const source = JSON.parse(document.getElementById('source-markdown').textContent);
+        const blob = new Blob([source], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = "briefing_2026-08-30.md";
+        anchor.click();
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById('export-saved').addEventListener('click', () => {
+        const selected = cards.filter((card) => saved.has(card.dataset.cardId));
+        if (!selected.length) {
+          filterStatus.textContent = '还没有收藏内容';
+          return;
+        }
+        const lines = ['# AI 简报收藏', ''];
+        selected.forEach((card) => {
+          const link = card.querySelector('a[href]');
+          const title = link ? link.textContent.trim() : card.innerText.trim().split('\n')[0];
+          const url = link ? link.href : '';
+          lines.push(`- ${url ? `[${title}](${url})` : title}`);
+          lines.push(`  ${card.innerText.replace(/\s+/g, ' ').replace(/^\d+\s*/, '').trim()}`, '');
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'daily-briefing-saved.md';
+        anchor.click();
+        URL.revokeObjectURL(url);
+      });
+
+      const progress = document.getElementById('reading-progress-bar');
+      addEventListener('scroll', () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        progress.style.width = `${max > 0 ? Math.min(100, scrollY / max * 100) : 0}%`;
+      }, { passive: true });
+
+      const navLinks = [...document.querySelectorAll('.section-nav a')];
+      const observer = new IntersectionObserver((entries) => {
+        entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
+          navLinks.forEach((link) => link.classList.toggle('active', link.hash === '#' + entry.target.id));
+        });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      document.querySelectorAll('.briefing-section > h2').forEach((heading) => observer.observe(heading));
+
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>

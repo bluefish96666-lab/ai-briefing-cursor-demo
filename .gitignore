@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+
+# Generated output (checked-in samples live under docs/demo/)
+outputs/
+data/*.sqlite3
+data/*.sqlite3-*
+
+# Logs
+*.log
